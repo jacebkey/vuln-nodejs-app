@@ -27,7 +27,11 @@ app.post('/upload', upload.single('pdf'), (req, res) => {
 });
 
 app.get('/download/:filename', (req, res) => {
-  const filePath = path.join(__dirname, 'uploads', req.params.filename);
+  const uploadsDir = path.resolve(__dirname, 'uploads');
+  const filePath = path.resolve(uploadsDir, req.params.filename);
+  if (!filePath.startsWith(uploadsDir + path.sep)) {
+    return res.status(400).send('Invalid filename');
+  }
   const fileStream = fs.createReadStream(filePath);
   fileStream.on('error', () => {
     res.status(404).send('File not found');
